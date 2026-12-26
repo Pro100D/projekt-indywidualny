@@ -1,0 +1,19 @@
+.badge--active {
+  background: #d1f5d3;
+  color: #1d5c22;
+}
+
+.badge--soon {
+  background: #ffe8b3;
+  color: #7a4a00;
+}
+
+.badge--expired {
+  background: #f8d0d0;
+  color: #8a1c1c;
+}
+
+.badge--none {
+  background: #e9edf2;
+  color: #5f6b7a;
+}

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAddresses } from '../addresses/AddressContext.jsx';
-import WarrantyBadge from '../purchases/WarrantyBadge.jsx';
+import WarrantyBadge from '../components/WarrantyBadge.jsx';
+import Icon from '../components/Icon.jsx';
+import './WarrantiesPage.css';
 import { formatDate, formatPrice, todayInputDate } from '../purchases/format.js';
 
 const TABS = [
@@ -67,13 +69,22 @@ export default function WarrantiesPage() {
 
   if (addressesLoading) return <p className="loading">Ładowanie…</p>;
 
+  const head = (extra) => (
+    <div className="page-head">
+      <span className="page-icon"><Icon name="shieldCheck" size={30} /></span>
+      <h1>Gwarancje</h1>
+      {extra}
+    </div>
+  );
+
   if (!activeAddress) {
     return (
       <section>
-        <h1>Gwarancje</h1>
-        <p className="empty">
-          Nie masz jeszcze adresów ani zakupów. <Link to="/addresses">Dodaj pierwszy adres</Link>.
-        </p>
+        {head(null)}
+        <div className="empty">
+          <p>Nie masz jeszcze adresów ani zakupów.</p>
+          <Link to="/addresses" className="btn btn--primary">+ Dodaj adres</Link>
+        </div>
       </section>
     );
   }
@@ -83,19 +94,20 @@ export default function WarrantiesPage() {
 
   return (
     <section>
-      <div className="page-head">
-        <div>
-          <h1>Gwarancje</h1>
-          <p className="page-sub">
-            {allAddresses ? <>Wszystkie adresy</> : <>Adres: <strong>{activeAddress.label}</strong></>}
-            {counts && counts.none > 0 && <> · bez gwarancji: {itemsText(counts.none)}</>}
-          </p>
-        </div>
-        <label className="checkbox">
-          <input type="checkbox" checked={allAddresses} onChange={(e) => setParam('all', e.target.checked ? '1' : '')} />
-          Pokaż wszystkie adresy
-        </label>
-      </div>
+      {head(
+        <>
+          <span className="page-sub">
+            {allAddresses ? 'Wszystkie adresy' : activeAddress.label}
+            {counts && counts.none > 0 && ` · bez gwarancji: ${itemsText(counts.none)}`}
+          </span>
+          <div className="page-actions">
+            <label className="checkbox">
+              <input type="checkbox" checked={allAddresses} onChange={(e) => setParam('all', e.target.checked ? '1' : '')} />
+              Pokaż wszystkie adresy
+            </label>
+          </div>
+        </>,
+      )}
 
       <div className="tabs" role="tablist" aria-label="Status gwarancji">
         {TABS.map((t) => (
@@ -104,11 +116,10 @@ export default function WarrantiesPage() {
             type="button"
             role="tab"
             aria-selected={status === t.key}
-            className={`tab tab-${t.key}${status === t.key ? ' is-active' : ''}`}
+            className="tab"
             onClick={() => setParam('status', t.key === 'expiring' ? '' : t.key)}
           >
-            {t.label}
-            {counts && <span className="tab-count">{counts[t.key]}</span>}
+            {t.label}{counts && ` (${counts[t.key]})`}
           </button>
         ))}
       </div>
@@ -117,14 +128,14 @@ export default function WarrantiesPage() {
         {state === 'loading' && <p className="loading">Ładowanie gwarancji…</p>}
 
         {state === 'error' && (
-          <div className="form-error">
+          <div className="save-error" role="alert">
             Nie udało się wczytać gwarancji: {error}{' '}
-            <button type="button" className="btn-small" onClick={() => setRefreshKey((k) => k + 1)}>Spróbuj ponownie</button>
+            <button type="button" className="btn btn--sm" onClick={() => setRefreshKey((k) => k + 1)}>Spróbuj ponownie</button>
           </div>
         )}
 
         {(state === 'ready' || state === 'refreshing') && data.purchases.length === 0 && (
-          <p className="empty">{tab.empty}</p>
+          <div className="empty"><p>{tab.empty}</p></div>
         )}
 
         {(state === 'ready' || state === 'refreshing') && data.purchases.length > 0 && (
@@ -132,24 +143,17 @@ export default function WarrantiesPage() {
             {data.purchases.map((p) => {
               const used = usedPercent(p.purchaseDate, p.warrantyUntil);
               return (
-                <li key={p._id} className={`card warranty-item warranty-item-${status}`}>
-                  <div className="warranty-item-head">
-                    <Link to={`/purchases/${p._id}`} className="purchase-main">
-                      <strong className="purchase-name">{p.name}</strong>
-                      <span className="purchase-meta">
-                        {[allAddresses && p.addressLabel, p.category, formatPrice(p.price, p.currency)].filter(Boolean).join(' · ')}
-                      </span>
-                    </Link>
-                    <WarrantyBadge warrantyUntil={p.warrantyUntil} />
-                  </div>
-                  <div className="warranty-progress" role="img"
-                    aria-label={`Minęło ${used}% okresu gwarancji`}>
+                <li key={p._id}>
+                  <Link to={`/purchases/${p._id}`}>{p.name}</Link>
+                  <span className="muted">
+                    {[allAddresses && p.addressLabel, p.category, formatPrice(p.price, p.currency)].filter(Boolean).join(' · ')}
+                  </span>
+                  <span className="muted">do {formatDate(p.warrantyUntil)}</span>
+                  <WarrantyBadge warrantyUntil={p.warrantyUntil} />
+                  <span className="warranty-progress" role="img" aria-label={`Minęło ${used}% okresu gwarancji`}
+                    title={`Zakup: ${formatDate(p.purchaseDate)} · minęło ${used}% okresu gwarancji`}>
                     <span style={{ width: `${used}%` }} />
-                  </div>
-                  <div className="warranty-dates">
-                    <span>Zakup: {formatDate(p.purchaseDate)}</span>
-                    <span>Koniec gwarancji: <strong>{formatDate(p.warrantyUntil)}</strong></span>
-                  </div>
+                  </span>
                 </li>
               );
             })}

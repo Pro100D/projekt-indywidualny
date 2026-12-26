@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import './Modal.css';
 
 export default function Modal({ open, title, danger = false, busy = false, closeOnBackdrop = true, onClose, children }) {
   const ref = useRef(null);

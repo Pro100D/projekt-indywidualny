@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAddresses } from '../addresses/AddressContext.jsx';
 import CategoryChart from '../stats/CategoryChart.jsx';
+import Icon from '../components/Icon.jsx';
+import StatTile from '../components/StatTile.jsx';
+import './StatsPage.css';
 import { formatDate, formatPrice, todayInputDate } from '../purchases/format.js';
 
 const PERIODS = [
@@ -94,13 +97,22 @@ export default function StatsPage() {
 
   if (addressesLoading) return <p className="loading">Ładowanie…</p>;
 
+  const head = (extra) => (
+    <div className="page-head">
+      <span className="page-icon"><Icon name="chart" size={30} /></span>
+      <h1>Statystyki</h1>
+      {extra}
+    </div>
+  );
+
   if (!activeAddress) {
     return (
       <section>
-        <h1>Statystyki</h1>
-        <p className="empty">
-          Nie masz jeszcze adresów ani zakupów. <Link to="/addresses">Dodaj pierwszy adres</Link>.
-        </p>
+        {head(null)}
+        <div className="empty">
+          <p>Nie masz jeszcze adresów ani zakupów.</p>
+          <Link to="/addresses" className="btn btn--primary">+ Dodaj adres</Link>
+        </div>
       </section>
     );
   }
@@ -111,107 +123,92 @@ export default function StatsPage() {
 
   return (
     <section>
-      <div className="page-head">
-        <div>
-          <h1>Statystyki</h1>
-          <p className="page-sub">
-            {allAddresses ? 'Wszystkie adresy' : <>Adres: <strong>{activeAddress.label}</strong></>} · {periodText(from, to)}
-          </p>
-        </div>
-        <label className="checkbox">
-          <input type="checkbox" checked={allAddresses} onChange={(e) => update({ all: e.target.checked ? '1' : '' })} />
-          Pokaż wszystkie adresy
-        </label>
-      </div>
-
-      <div className="card period-bar">
-        <div className="period-chips" role="group" aria-label="Okres">
-          {PERIODS.map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={period === key}
-              className={`chip${period === key ? ' is-active' : ''}`} onClick={() => choosePeriod(key)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {period === 'custom' && (
-          <div className="period-custom">
-            <label className="field">
-              <span>Od</span>
-              <input type="date" value={from} max={to || undefined} onChange={(e) => update({ from: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Do</span>
-              <input type="date" value={to} min={from || undefined} onChange={(e) => update({ to: e.target.value })} />
+      {head(
+        <>
+          <span className="page-sub">
+            {allAddresses ? 'Wszystkie adresy' : activeAddress.label} · {periodText(from, to)}
+          </span>
+          <div className="page-actions">
+            <label className="checkbox">
+              <input type="checkbox" checked={allAddresses} onChange={(e) => update({ all: e.target.checked ? '1' : '' })} />
+              Pokaż wszystkie adresy
             </label>
           </div>
-        )}
+        </>,
+      )}
+
+      <div className="tabs" role="group" aria-label="Okres">
+        {PERIODS.map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={period === key} className="tab" onClick={() => choosePeriod(key)}>
+            {label}
+          </button>
+        ))}
       </div>
+
+      {period === 'custom' && (
+        <div className="toolbar period-custom">
+          <span className="muted">Okres zakupu</span>
+          <div className="date-range">
+            <input type="date" aria-label="Od" value={from} max={to || undefined} onChange={(e) => update({ from: e.target.value })} />
+            <span className="muted">–</span>
+            <input type="date" aria-label="Do" value={to} min={from || undefined} onChange={(e) => update({ to: e.target.value })} />
+          </div>
+        </div>
+      )}
 
       {status === 'loading' && <p className="loading">Ładowanie statystyk…</p>}
 
       {status === 'error' && (
-        <div className="form-error">
+        <div className="save-error" role="alert">
           Nie udało się wczytać statystyk: {error}{' '}
-          <button type="button" className="btn-small" onClick={() => setRefreshKey((k) => k + 1)}>Spróbuj ponownie</button>
+          <button type="button" className="btn btn--sm" onClick={() => setRefreshKey((k) => k + 1)}>Spróbuj ponownie</button>
         </div>
       )}
 
       {data && status !== 'loading' && status !== 'error' && (
         <div className={status === 'refreshing' ? 'is-refreshing' : ''}>
           <div className="stat-tiles">
-            <div className="card stat-tile">
-              <span className="stat-label">Wydatki</span>
-              <span className="stat-value">{main ? formatPrice(main.sum, main.currency) : formatPrice(0, 'PLN')}</span>
-              {others.length > 0 && (
-                <span className="stat-extra">
-                  {others.map((t) => `+ ${formatPrice(t.sum, t.currency)}`).join(' ')}
-                </span>
-              )}
-            </div>
-            <div className="card stat-tile">
-              <span className="stat-label">Kupione rzeczy</span>
-              <span className="stat-value">{data.count}</span>
-              <span className="stat-extra">w wybranym okresie</span>
-            </div>
-            <Link to={`/warranties${allAddresses ? '?all=1' : ''}`} className="card stat-tile stat-tile-link">
-              <span className="stat-label">Kończące się gwarancje</span>
-              <span className="stat-value">{data.expiringWarranties}</span>
-              <span className="stat-extra">w ciągu 30 dni · zobacz →</span>
-            </Link>
+            <StatTile
+              label="Wydatki"
+              value={main ? formatPrice(main.sum, main.currency) : formatPrice(0, 'PLN')}
+              hint={others.length ? others.map((t) => `+ ${formatPrice(t.sum, t.currency)}`).join(' ') : 'w wybranym okresie'}
+            />
+            <StatTile label="Kupione rzeczy" value={data.count} hint="w wybranym okresie" />
+            <StatTile
+              label="Kończące się gwarancje"
+              value={data.expiringWarranties}
+              hint={<Link to={`/warranties${allAddresses ? '?all=1' : ''}`}>w ciągu 30 dni · zobacz →</Link>}
+            />
           </div>
 
-          <div className="card chart-card">
-            <div className="chart-head">
-              <h2>Wydatki według kategorii</h2>
-              {data.totals.length > 1 && (
-                <div className="period-chips" role="group" aria-label="Waluta">
-                  {data.totals.map((t) => (
-                    <button key={t.currency} type="button" aria-pressed={shownCurrency === t.currency}
-                      className={`chip${shownCurrency === t.currency ? ' is-active' : ''}`} onClick={() => setCurrency(t.currency)}>
-                      {t.currency}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+          <div className="section-title">
+            <h2>Wydatki według kategorii</h2>
             {data.totals.length > 1 && (
-              <p className="chart-note">Każda waluta ma osobny wykres — kwot w różnych walutach nie sumujemy.</p>
-            )}
-
-            {data.count === 0 ? (
-              <div className="empty">
-                <p>Brak zakupów w wybranym okresie.</p>
-                <Link to="/purchases/new" className="btn">Dodaj zakup</Link>
+              <div className="segmented" role="group" aria-label="Waluta">
+                {data.totals.map((t) => (
+                  <button key={t.currency} type="button" aria-pressed={shownCurrency === t.currency}
+                    onClick={() => setCurrency(t.currency)}>
+                    {t.currency}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <>
-                <p className="chart-sub">
-                  {itemsText(rows.reduce((n, r) => n + r.count, 0))} · razem {formatPrice(rows.reduce((s, r) => s + r.sum, 0), shownCurrency)}
-                </p>
-                <CategoryChart rows={rows} currency={shownCurrency} />
-              </>
             )}
           </div>
+
+          {data.count === 0 ? (
+            <div className="empty">
+              <p>Brak zakupów w wybranym okresie.</p>
+              <Link to="/purchases/new" className="btn btn--primary">+ Dodaj zakup</Link>
+            </div>
+          ) : (
+            <>
+              <p className="muted chart-sub">
+                {itemsText(rows.reduce((n, r) => n + r.count, 0))} · razem {formatPrice(rows.reduce((s, r) => s + r.sum, 0), shownCurrency)}
+                {data.totals.length > 1 && ' · każda waluta ma osobny wykres, kwot w różnych walutach nie sumujemy'}
+              </p>
+              <CategoryChart rows={rows} currency={shownCurrency} linkable={!allAddresses} />
+            </>
+          )}
         </div>
       )}
     </section>

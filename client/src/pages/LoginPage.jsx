@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import FormField from '../components/FormField.jsx';
+import AuthShell from '../auth/AuthShell.jsx';
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -36,19 +37,22 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
-      <h1>Logowanie</h1>
+    <AuthShell>
       <form className="form" onSubmit={onSubmit} noValidate>
+        <h1>Logowanie</h1>
+        <p className="form-lead muted">Zaloguj się, żeby zobaczyć swoje zakupy i gwarancje.</p>
         <FormField label="E-mail" name="email" type="email" autoComplete="email"
           value={form.email} onChange={onChange} />
         <FormField label="Hasło" name="password" type="password" autoComplete="current-password"
           value={form.password} onChange={onChange} />
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" disabled={sending}>{sending ? 'Logowanie…' : 'Zaloguj się'}</button>
+        {error && <p className="save-error" role="alert">{error}</p>}
+        <button type="submit" className="btn btn--primary" disabled={sending}>
+          {sending ? 'Logowanie…' : 'Zaloguj się'}
+        </button>
+        <p className="auth-switch muted">
+          Nie masz konta? <Link to="/register">Zarejestruj się</Link>
+        </p>
       </form>
-      <p className="auth-switch">
-        Nie masz konta? <Link to="/register">Zarejestruj się</Link>
-      </p>
-    </section>
+    </AuthShell>
   );
 }

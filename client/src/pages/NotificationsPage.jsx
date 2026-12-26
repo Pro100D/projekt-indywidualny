@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useNotifications } from '../notifications/NotificationContext.jsx';
 import { formatDate, todayInputDate } from '../purchases/format.js';
+import Icon from '../components/Icon.jsx';
+import './NotificationsPage.css';
 
 function kindOf(n) {
   if (n.type === 'warranty_expired') return 'expired';
@@ -90,15 +92,14 @@ export default function NotificationsPage() {
   return (
     <section>
       <div className="page-head">
-        <div>
-          <h1>Powiadomienia</h1>
-          <p className="page-sub">
-            {unreadCount ? <>Nieprzeczytane: <strong>{unreadCount}</strong></> : 'Wszystko przeczytane'}
-          </p>
+        <span className="page-icon"><Icon name="bell" size={30} /></span>
+        <h1>Powiadomienia</h1>
+        <span className="page-sub">{unreadCount ? `Nieprzeczytane: ${unreadCount}` : 'Wszystko przeczytane'}</span>
+        <div className="page-actions">
+          <button type="button" className="btn" onClick={readAll} disabled={busy || unreadCount === 0}>
+            <Icon name="check" size={18} /> Oznacz wszystkie jako przeczytane
+          </button>
         </div>
-        <button type="button" onClick={readAll} disabled={busy || unreadCount === 0}>
-          Oznacz wszystkie jako przeczytane
-        </button>
       </div>
 
       <div className="tabs" role="tablist" aria-label="Filtr powiadomień">
@@ -108,11 +109,10 @@ export default function NotificationsPage() {
             type="button"
             role="tab"
             aria-selected={(params.get('filter') || '') === key}
-            className={`tab${(params.get('filter') || '') === key ? ' is-active' : ''}`}
+            className="tab"
             onClick={() => setParams(key ? { filter: key } : {}, { replace: true })}
           >
-            {label}
-            {key === 'unread' && unreadCount > 0 && <span className="tab-count tab-count-unread">{unreadCount}</span>}
+            {label}{key === 'unread' && unreadCount > 0 && ` (${unreadCount})`}
           </button>
         ))}
       </div>
@@ -120,29 +120,31 @@ export default function NotificationsPage() {
       {status === 'loading' && <p className="loading">Ładowanie powiadomień…</p>}
 
       {status === 'error' && (
-        <div className="form-error">
+        <div className="save-error" role="alert">
           Nie udało się wczytać powiadomień: {error}{' '}
-          <button type="button" className="btn-small" onClick={() => setRefreshKey((k) => k + 1)}>Spróbuj ponownie</button>
+          <button type="button" className="btn btn--sm" onClick={() => setRefreshKey((k) => k + 1)}>Spróbuj ponownie</button>
         </div>
       )}
 
       {(status === 'ready' || status === 'refreshing') && items.length === 0 && (
-        <p className="empty">
-          {onlyUnread
-            ? 'Nie masz nieprzeczytanych powiadomień.'
-            : 'Nie masz jeszcze powiadomień. Pojawią się 30, 7 i 1 dzień przed końcem gwarancji oraz po jej wygaśnięciu.'}
-        </p>
+        <div className="empty">
+          <p>
+            {onlyUnread
+              ? 'Nie masz nieprzeczytanych powiadomień.'
+              : 'Nie masz jeszcze powiadomień. Pojawią się 30, 7 i 1 dzień przed końcem gwarancji oraz po jej wygaśnięciu.'}
+          </p>
+        </div>
       )}
 
       {(status === 'ready' || status === 'refreshing') && items.length > 0 && (
         <ul className={`notification-list${status === 'refreshing' ? ' is-refreshing' : ''}`}>
           {items.map((n) => (
-            <li key={n._id} className={`card notification notification-${kindOf(n)}${n.isRead ? '' : ' is-unread'}`}>
+            <li key={n._id} className={`notification notification--${kindOf(n)}${n.isRead ? '' : ' is-unread'}`}>
               <button type="button" className="notification-main" onClick={() => open(n)}>
                 <span className="notification-dot" aria-hidden="true" />
                 <span className="notification-text">
                   <span className="notification-message">{n.message}</span>
-                  <span className="notification-meta">
+                  <span className="muted notification-meta">
                     {[whenText(n.createdAt), n.addressLabel].filter(Boolean).join(' · ')}
                     {!n.isRead && <span className="sr-only"> · nieprzeczytane</span>}
                   </span>
@@ -150,7 +152,7 @@ export default function NotificationsPage() {
               </button>
               <button
                 type="button"
-                className="btn-small btn-secondary notification-toggle"
+                className="btn btn--sm btn--ghost notification-toggle"
                 onClick={() => setRead(n, !n.isRead).catch((err) => { setError(err.message); setStatus('error'); })}
               >
                 {n.isRead ? 'Oznacz jako nieprzeczytane' : 'Oznacz jako przeczytane'}

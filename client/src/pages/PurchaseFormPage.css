@@ -1,0 +1,22 @@
+.price-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 10px;
+}
+
+.warranty-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.purchase-form .back-link {
+  margin-bottom: -6px;
+}

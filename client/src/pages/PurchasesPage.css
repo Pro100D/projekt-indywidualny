@@ -1,0 +1,23 @@
+.cards.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.card-title {
+  text-decoration: none;
+}
+
+.card-title:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .toolbar .segmented {
+    width: 100%;
+  }
+
+  .toolbar .segmented button {
+    flex: 1;
+    justify-content: center;
+  }
+}

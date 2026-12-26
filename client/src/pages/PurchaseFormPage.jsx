@@ -4,6 +4,7 @@ import { api } from '../api/client.js';
 import { useAddresses } from '../addresses/AddressContext.jsx';
 import FormField from '../components/FormField.jsx';
 import { CURRENCIES, DEFAULT_CATEGORIES, toInputDate, todayInputDate } from '../purchases/format.js';
+import './PurchaseFormPage.css';
 
 const EMPTY = {
   name: '',
@@ -147,10 +148,10 @@ export default function PurchaseFormPage() {
 
   if (loadError) {
     return (
-      <section>
+      <section className="panel">
         <h1>Edytuj zakup</h1>
-        <p className="form-error">{loadError}</p>
-        <Link to="/purchases">← Wróć do listy zakupów</Link>
+        <p className="save-error" role="alert">{loadError}</p>
+        <p><Link to="/purchases">← Wróć do listy zakupów</Link></p>
       </section>
     );
   }
@@ -158,87 +159,85 @@ export default function PurchaseFormPage() {
   if (addresses.length === 0) {
     return (
       <section>
-        <h1>Dodaj zakup</h1>
-        <p className="empty">
-          Zakup musi należeć do adresu, a nie masz jeszcze żadnego. <Link to="/addresses">Dodaj pierwszy adres</Link>.
-        </p>
+        <div className="empty">
+          <p>Zakup musi należeć do adresu, a nie masz jeszcze żadnego.</p>
+          <Link to="/addresses" className="btn btn--primary">+ Dodaj adres</Link>
+        </div>
       </section>
     );
   }
 
   return (
-    <section>
+    <form ref={formRef} className="form panel purchase-form" onSubmit={onSubmit} noValidate>
       <Link to={backTo} className="back-link">← {isEdit ? 'Wróć do zakupu' : 'Wróć do listy'}</Link>
-      <h1>{isEdit ? 'Edytuj zakup' : 'Dodaj zakup'}</h1>
+      <h1>{isEdit ? 'Edytuj zakup' : 'Nowy zakup'}</h1>
+      <p className="form-lead muted">
+        {isEdit ? 'Zmień dane i zapisz.' : 'Wpisz dane z paragonu. Pola z gwiazdką są wymagane.'}
+      </p>
 
-      <form ref={formRef} className="form card purchase-form" onSubmit={onSubmit} noValidate>
-        <fieldset>
-          <legend>Rzecz</legend>
-          <FormField label="Nazwa *" name="name" placeholder="np. Pralka Bosch Serie 6" autoFocus={!isEdit}
-            value={values.name} onChange={onChange} error={errors.name} />
-          <div className="form-row">
-            <FormField label="Kategoria" name="category" list="category-list" placeholder="np. AGD"
-              value={values.category} onChange={onChange} />
-            <FormField label="Data zakupu *" name="purchaseDate" type="date" max={todayInputDate()}
-              value={values.purchaseDate} onChange={onChange} error={errors.purchaseDate} />
-          </div>
-          <datalist id="category-list">
-            {categories.map((c) => <option key={c} value={c} />)}
-          </datalist>
-          <div className="form-row price-row">
-            <FormField label="Cena *" name="price" inputMode="decimal" autoComplete="off" placeholder="0,00"
-              value={values.price} onChange={onChange} error={errors.price} />
-            <FormField label="Waluta" name="currency" as="select"
-              value={values.currency} onChange={onChange} error={errors.currency}>
-              {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </FormField>
-          </div>
-        </fieldset>
+      <FormField label="Nazwa *" name="name" placeholder="np. Pralka Bosch Serie 6" autoFocus={!isEdit}
+        value={values.name} onChange={onChange} error={errors.name} />
 
-        <fieldset>
-          <legend>Gdzie i skąd</legend>
-          <FormField label="Adres *" name="addressId" as="select"
-            value={values.addressId} onChange={onChange} error={errors.addressId}>
-            <option value="" disabled>Wybierz adres</option>
-            {addresses.map((a) => <option key={a._id} value={a._id}>{a.label}</option>)}
+      <div className="field-row">
+        <FormField label="Adres *" name="addressId" as="select"
+          value={values.addressId} onChange={onChange} error={errors.addressId}>
+          <option value="" disabled>Wybierz adres</option>
+          {addresses.map((a) => <option key={a._id} value={a._id}>{a.label}</option>)}
+        </FormField>
+        <FormField label="Kategoria" name="category" list="category-list" placeholder="np. AGD"
+          value={values.category} onChange={onChange} />
+      </div>
+      <datalist id="category-list">
+        {categories.map((c) => <option key={c} value={c} />)}
+      </datalist>
+
+      <div className="field-row">
+        <FormField label="Data zakupu *" name="purchaseDate" type="date" max={todayInputDate()}
+          value={values.purchaseDate} onChange={onChange} error={errors.purchaseDate} />
+        <div className="price-pair">
+          <FormField label="Cena *" name="price" inputMode="decimal" autoComplete="off" placeholder="np. 1499,99"
+            value={values.price} onChange={onChange} error={errors.price} />
+          <FormField label="Waluta" name="currency" as="select"
+            value={values.currency} onChange={onChange} error={errors.currency}>
+            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </FormField>
-          <div className="form-row">
-            <FormField label="Sklep" name="store" placeholder="np. Media Expert"
-              value={values.store} onChange={onChange} />
-            <FormField label="Numer seryjny" name="serialNumber"
-              value={values.serialNumber} onChange={onChange} />
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Gwarancja</legend>
-          <FormField label="Koniec gwarancji" name="warrantyUntil" type="date" min={values.purchaseDate || undefined}
-            hint="Zostaw puste, jeśli rzecz nie ma gwarancji."
-            value={values.warrantyUntil} onChange={onChange} error={errors.warrantyUntil} />
-          <div className="quick-buttons">
-            <span>Szybko:</span>
-            <button type="button" className="btn-small btn-secondary" onClick={() => setWarrantyYears(1)}>1 rok</button>
-            <button type="button" className="btn-small btn-secondary" onClick={() => setWarrantyYears(2)}>2 lata</button>
-            <button type="button" className="btn-small btn-secondary" onClick={() => setWarrantyYears(3)}>3 lata</button>
-            {values.warrantyUntil && (
-              <button type="button" className="btn-small btn-danger"
-                onClick={() => setValues((v) => ({ ...v, warrantyUntil: '' }))}>Bez gwarancji</button>
-            )}
-          </div>
-        </fieldset>
-
-        <FormField label="Notatki" name="notes" as="textarea" rows={3} placeholder="np. kolor, gdzie stoi, uwagi"
-          value={values.notes} onChange={onChange} />
-
-        {formError && <p className="form-error" role="alert">{formError}</p>}
-
-        <div className="form-actions">
-          <button type="submit" disabled={saving}>{saving ? 'Zapisywanie…' : 'Zapisz'}</button>
-          <button type="button" className="btn-secondary" onClick={() => navigate(backTo)} disabled={saving}>
-            Anuluj
-          </button>
         </div>
-      </form>
-    </section>
+      </div>
+
+      <div className="field-row">
+        <FormField label="Sklep" name="store" placeholder="np. Media Expert"
+          value={values.store} onChange={onChange} />
+        <FormField label="Numer seryjny" name="serialNumber"
+          value={values.serialNumber} onChange={onChange} />
+      </div>
+
+      <div className="warranty-block">
+        <FormField label="Koniec gwarancji" name="warrantyUntil" type="date" min={values.purchaseDate || undefined}
+          hint="Zostaw puste, jeśli rzecz nie ma gwarancji."
+          value={values.warrantyUntil} onChange={onChange} error={errors.warrantyUntil} />
+        <div className="quick-buttons" role="group" aria-label="Szybki wybór długości gwarancji">
+          <span className="muted">Szybko:</span>
+          <button type="button" className="btn btn--sm" onClick={() => setWarrantyYears(1)}>1 rok</button>
+          <button type="button" className="btn btn--sm" onClick={() => setWarrantyYears(2)}>2 lata</button>
+          <button type="button" className="btn btn--sm" onClick={() => setWarrantyYears(3)}>3 lata</button>
+          {values.warrantyUntil && (
+            <button type="button" className="btn btn--sm btn--ghost"
+              onClick={() => setValues((v) => ({ ...v, warrantyUntil: '' }))}>Bez gwarancji</button>
+          )}
+        </div>
+      </div>
+
+      <FormField label="Notatki" name="notes" as="textarea" rows={3} placeholder="np. kolor, gdzie stoi, uwagi"
+        value={values.notes} onChange={onChange} />
+
+      {formError && <p className="save-error" role="alert">{formError}</p>}
+
+      <div className="form-actions">
+        <button type="submit" className="btn btn--primary" disabled={saving}>{saving ? 'Zapisywanie…' : 'Zapisz'}</button>
+        <button type="button" className="btn" onClick={() => navigate(backTo)} disabled={saving}>
+          Anuluj
+        </button>
+      </div>
+    </form>
   );
 }

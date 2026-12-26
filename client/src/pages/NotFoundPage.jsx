@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 
 export default function NotFoundPage() {
   return (
-    <section>
+    <section className="empty">
       <h1>Nie znaleziono strony</h1>
-      <Link to="/">Wróć na stronę główną</Link>
+      <p>Taka strona nie istnieje albo została przeniesiona.</p>
+      <Link to="/" className="btn btn--primary">Wróć na stronę główną</Link>
     </section>
   );
 }

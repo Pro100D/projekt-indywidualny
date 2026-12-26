@@ -1,0 +1,87 @@
+.dialog {
+  position: fixed;
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, var(--plum), var(--mauve), var(--peach), var(--sun));
+}
+
+.dialog.is-danger::before {
+  background: var(--danger);
+}
+
+.dialog::backdrop {
+  background: rgba(43, 29, 51, 0.5);
+}
+
+.dialog[open] {
+  animation: dialog-in 0.15s ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.dialog-body {
+  padding: 28px 28px 24px;
+}
+
+.dialog-title {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+}
+
+.dialog.is-danger .dialog-title {
+  color: var(--danger);
+}
+
+.dialog-content p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.dialog-warning {
+  padding: 10px 12px;
+  border-left: 4px solid var(--peach);
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.dialog-actions,
+.dialog .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn--danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn--danger-solid:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  filter: brightness(0.9);
+}

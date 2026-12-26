@@ -16,6 +16,7 @@ const SORTS = {
   price_desc: { price: -1, purchaseDate: -1 },
   price_asc: { price: 1, purchaseDate: -1 },
   name_asc: { name: 1 },
+  name_desc: { name: -1 },
   added: { createdAt: -1 },
 };
 

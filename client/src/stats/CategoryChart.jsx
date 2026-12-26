@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatPrice } from '../purchases/format.js';
+import './CategoryChart.css';
+
+const NO_CATEGORY = 'Bez kategorii';
 
 function itemsText(n) {
   return n === 1 ? '1 rzecz' : `${n} rzeczy`;
@@ -11,7 +15,7 @@ function percent(value, total) {
   return p > 0 && p < 1 ? '<1%' : `${Math.round(p)}%`;
 }
 
-export default function CategoryChart({ rows, currency }) {
+export default function CategoryChart({ rows, currency, linkable = false }) {
   const ref = useRef(null);
   const [hover, setHover] = useState(null);
 
@@ -42,11 +46,20 @@ export default function CategoryChart({ rows, currency }) {
             onFocus={(e) => show(r, e)}
             onBlur={() => setHover(null)}
           >
-            <span className="bar-label">{r.category}</span>
+            {linkable && r.category !== NO_CATEGORY ? (
+              <Link to={`/purchases?category=${encodeURIComponent(r.category)}`} className="bar-label"
+                title={`Pokaż zakupy z kategorii „${r.category}”`}>
+                {r.category}
+              </Link>
+            ) : (
+              <span className="bar-label">{r.category}</span>
+            )}
             <span className="bar-track" aria-hidden="true">
-              <span className="bar" style={{ width: `${max ? Math.max((r.sum / max) * 100, 0.5) : 0}%` }} />
+              <span className="bar-fill" style={{ width: `${max ? Math.max((r.sum / max) * 100, 0.5) : 0}%` }} />
             </span>
-            <span className="bar-value">{formatPrice(r.sum, currency)}</span>
+            <span className="bar-value">
+              {formatPrice(r.sum, currency)} <span className="muted">({r.count})</span>
+            </span>
           </li>
         ))}
       </ul>

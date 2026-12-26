@@ -1,0 +1,109 @@
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-list.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.notification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-right: 12px;
+  background: var(--surface);
+  border-left: 4px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.notification.is-unread {
+  border-left-color: var(--peach);
+}
+
+.notification-main {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notification-main:hover .notification-message {
+  color: var(--plum);
+  text-decoration: underline;
+}
+
+.notification-main:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.notification-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.notification--soon .notification-dot {
+  background: var(--sun);
+}
+
+.notification--urgent .notification-dot {
+  background: var(--peach);
+}
+
+.notification--expired .notification-dot {
+  background: var(--danger);
+}
+
+.notification--other .notification-dot {
+  background: var(--mauve);
+}
+
+.notification-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notification-message {
+  color: var(--muted);
+}
+
+.is-unread .notification-message {
+  color: var(--plum);
+  font-weight: 700;
+}
+
+.notification-meta {
+  font-size: 0.85rem;
+}
+
+.notification-toggle {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .notification-toggle {
+    margin: 0 0 12px 38px;
+  }
+}

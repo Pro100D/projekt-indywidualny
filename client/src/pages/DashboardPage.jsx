@@ -3,10 +3,14 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useAddresses } from '../addresses/AddressContext.jsx';
-import WarrantyBadge from '../purchases/WarrantyBadge.jsx';
+import WarrantyBadge from '../components/WarrantyBadge.jsx';
 import ReminderRow from '../reminders/ReminderRow.jsx';
 import { useNotifications } from '../notifications/NotificationContext.jsx';
-import { formatDate, formatPrice, purchasesText, todayInputDate } from '../purchases/format.js';
+import Icon from '../components/Icon.jsx';
+import StatTile from '../components/StatTile.jsx';
+import { formatDate, formatPrice, todayInputDate } from '../purchases/format.js';
+import '../reminders/Reminders.css';
+import './DashboardPage.css';
 
 const UPCOMING_LIMIT = 5;
 
@@ -43,12 +47,12 @@ function UpcomingReminders({ addressId }) {
   }
 
   return (
-    <div className="card">
+    <div className="dashboard-section">
       <h2>Najbliższe przypomnienia</h2>
       {status === 'loading' && <p className="loading">Ładowanie…</p>}
-      {status === 'error' && <p className="form-error">Nie udało się wczytać przypomnień.</p>}
+      {status === 'error' && <p className="save-error" role="alert">Nie udało się wczytać przypomnień.</p>}
       {status === 'ready' && reminders.length === 0 && (
-        <p className="details-notes">Brak zaplanowanych przypomnień. Dodasz je w szczegółach zakupu.</p>
+        <p className="muted">Brak zaplanowanych przypomnień. Dodasz je w szczegółach zakupu.</p>
       )}
       {status === 'ready' && reminders.length > 0 && (
         <ul className="reminder-list">
@@ -68,6 +72,7 @@ export default function DashboardPage() {
   const [status, setStatus] = useState('loading');
 
   const [expiring, setExpiring] = useState(0);
+  const [yearStats, setYearStats] = useState(null);
 
   const addressId = activeAddress?._id;
 
@@ -77,6 +82,19 @@ export default function DashboardPage() {
     api(`/warranties?status=expiring&addressId=${addressId}&today=${todayInputDate()}`)
       .then((data) => !ignore && setExpiring(data.counts.expiring))
       .catch(() => !ignore && setExpiring(0));
+    return () => {
+      ignore = true;
+    };
+  }, [addressId]);
+
+  useEffect(() => {
+    if (!addressId) return undefined;
+    let ignore = false;
+    const today = todayInputDate();
+    const query = new URLSearchParams({ addressId, from: `${today.slice(0, 4)}-01-01`, to: today, today });
+    api(`/stats/summary?${query}`)
+      .then((data) => !ignore && setYearStats(data))
+      .catch(() => !ignore && setYearStats(null));
     return () => {
       ignore = true;
     };
@@ -98,60 +116,68 @@ export default function DashboardPage() {
     };
   }, [addressId]);
 
+  const year = todayInputDate().slice(0, 4);
+  const [main, ...others] = yearStats?.totals || [];
+
   return (
     <section>
-      <h1>Cześć, {user.name}!</h1>
+      <div className="page-head">
+        <span className="page-icon"><Icon name="home" size={30} /></span>
+        <h1>Cześć, {user.name}!</h1>
+        {activeAddress && <span className="page-sub">{activeAddress.label}</span>}
+      </div>
 
       {addressesLoading ? (
         <p className="loading">Ładowanie…</p>
       ) : !activeAddress ? (
         <div className="empty">
           <p>Zacznij od dodania adresu — do niego będziesz przypisywać zakupy.</p>
-          <Link to="/addresses" className="btn">Dodaj pierwszy adres</Link>
+          <Link to="/addresses" className="btn btn--primary">+ Dodaj adres</Link>
         </div>
       ) : (
         <>
-          <div className="page-head">
-            <p className="page-sub">
-              Adres: <strong>{activeAddress.label}</strong>
-              {status === 'ready' && <> · {purchasesText(recent.total)}</>}
-            </p>
-            <Link to="/purchases/new" className="btn">+ Dodaj zakup</Link>
-          </div>
-
           {expiring > 0 && (
-            <Link to="/warranties" className="warning dashboard-banner">
+            <Link to="/warranties" className="dashboard-banner">
+              <Icon name="shield" size={20} />
               <strong>{expiring === 1 ? '1 rzecz' : `${expiring} rzeczy`} z kończącą się gwarancją</strong>
               <span>w ciągu 30 dni · Zobacz →</span>
             </Link>
           )}
 
+          {yearStats && (
+            <div className="stat-tiles">
+              <StatTile
+                label={`Wydatki w ${year}`}
+                value={formatPrice(main ? main.sum : 0, main ? main.currency : 'PLN')}
+                hint={others.length ? others.map((t) => `+ ${formatPrice(t.sum, t.currency)}`).join(' ') : undefined}
+              />
+              <StatTile label={`Zakupy w ${year}`} value={yearStats.count} />
+              <StatTile label="Wszystkie rzeczy pod adresem" value={recent.total} />
+            </div>
+          )}
+
           <div className="dashboard-grid">
             <UpcomingReminders addressId={addressId} />
 
-            <div className="card">
+            <div className="dashboard-section">
               <h2>Ostatnio dodane</h2>
               {status === 'loading' && <p className="loading">Ładowanie…</p>}
-              {status === 'error' && <p className="form-error">Nie udało się wczytać zakupów.</p>}
+              {status === 'error' && <p className="save-error" role="alert">Nie udało się wczytać zakupów.</p>}
               {status === 'ready' && recent.purchases.length === 0 && (
-                <p className="details-notes">Pod tym adresem nie ma jeszcze zakupów.</p>
+                <p className="muted">Pod tym adresem nie ma jeszcze zakupów.</p>
               )}
               {status === 'ready' && recent.purchases.length > 0 && (
                 <>
-                  <ul className="recent-list">
+                  <ul className="warranty-soon">
                     {recent.purchases.map((p) => (
                       <li key={p._id}>
-                        <Link to={`/purchases/${p._id}`} className="recent-item">
-                          <span>
-                            <strong>{p.name}</strong>
-                            <small>{formatDate(p.purchaseDate)} · {formatPrice(p.price, p.currency)}</small>
-                          </span>
-                          <WarrantyBadge warrantyUntil={p.warrantyUntil} />
-                        </Link>
+                        <Link to={`/purchases/${p._id}`}>{p.name}</Link>
+                        <span className="muted">{formatDate(p.purchaseDate)} · {formatPrice(p.price, p.currency)}</span>
+                        <WarrantyBadge warrantyUntil={p.warrantyUntil} />
                       </li>
                     ))}
                   </ul>
-                  <Link to="/purchases">Zobacz wszystkie zakupy →</Link>
+                  <Link to="/purchases">Wszystkie zakupy →</Link>
                 </>
               )}
             </div>

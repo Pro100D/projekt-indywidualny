@@ -102,9 +102,9 @@ JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3
 
 **Co robi użytkownik:** ustawia okres od–do, wybiera kategorię, wpisuje nazwę w wyszukiwarkę, sortuje (po dacie lub cenie) i czyści filtry.
 
-**Widok:** pasek filtrów nad listą zakupów — dwa pola daty, lista kategorii, pole wyszukiwania, przycisk „Wyczyść” i licznik znalezionych rzeczy.
+**Widok:** pasek narzędzi nad listą zakupów — pole wyszukiwania z lupą, przycisk „Filtry” z okienkiem (kategoria i dwa pola daty), przełącznik sortowania, znaczniki aktywnych filtrów z „Wyczyść wszystko” i licznik znalezionych rzeczy.
 
-**Dane:** `GET /api/purchases?addressId=&from=&to=&category=&search=&sort=`; filtry zapisane w adresie strony (query string). Wyszukiwarka szuka w nazwie, sklepie i numerze seryjnym, bez względu na wielkość liter. Sortowanie: najnowsze, najstarsze, najdroższe, najtańsze, nazwa A–Z. Odpowiedź zawiera też liczbę wszystkich zakupów adresu i listę kategorii do filtra.
+**Dane:** `GET /api/purchases?addressId=&from=&to=&category=&search=&sort=`; filtry zapisane w adresie strony (query string). Wyszukiwarka szuka w nazwie, sklepie i numerze seryjnym, bez względu na wielkość liter. Sortowanie przełącznikiem Data / Cena / Nazwa — ponowne kliknięcie odwraca kierunek (strzałka). Kategoria i okres są w okienku „Filtry (N)”, a aktywne filtry widać jako znaczniki z „×” nad listą. Odpowiedź zawiera też liczbę wszystkich zakupów adresu i listę kategorii do filtra.
 
 **Najtrudniejsze:** kilka filtrów działających jednocześnie, zachowanie filtrów po odświeżeniu strony, wyszukiwanie dopiero po przerwie w pisaniu (debounce).
 
@@ -228,7 +228,7 @@ client/                 frontend — React + Vite
   src/notifications/    licznik nieprzeczytanych powiadomień i dzwonek w nagłówku
   src/reminders/        przypomnienia: wiersz listy, pola formularza, sekcja w szczegółach zakupu
   src/stats/            wykres wydatków według kategorii
-  src/components/       wspólne komponenty (nagłówek, pole formularza, okienko modalne)
+  src/components/       wspólne komponenty (nagłówek, ikony, fale w tle, kafelek z liczbą, znacznik gwarancji, pole formularza, okienko)
   src/pages/            ekrany aplikacji (po jednym pliku na ekran)
 server/                 backend — Node.js + Express
   src/config/           połączenie z MongoDB
@@ -237,6 +237,10 @@ server/                 backend — Node.js + Express
   src/models/           modele Mongoose (User, Address, Purchase, Notification, Reminder)
   src/routes/           endpointy API (po jednym pliku na moduł)
 ```
+
+## Wygląd interfejsu
+
+Wszystkie ekrany mają jeden wspólny styl: kolory zapisane jako zmienne w `:root` w `client/src/index.css`, przyklejony nagłówek, przyciski, karty, panele formularzy, znaczniki gwarancji i fale w tle. Bez bibliotek UI — zwykły CSS: globalny `index.css` i plik `.css` obok komponentu lub strony. Ikony to proste SVG w komponencie `Icon`. Każdy ekran działa na telefonie (375 px) bez przewijania w bok.
 
 ## Bezpieczeństwo
 

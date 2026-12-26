@@ -4,8 +4,10 @@ import { api } from '../api/client.js';
 import { useAddresses } from '../addresses/AddressContext.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import useFlash from '../components/useFlash.js';
-import WarrantyBadge from '../purchases/WarrantyBadge.jsx';
+import WarrantyBadge from '../components/WarrantyBadge.jsx';
 import ReminderSection from '../reminders/ReminderSection.jsx';
+import Icon from '../components/Icon.jsx';
+import './PurchaseDetailsPage.css';
 import { formatDate, formatPrice } from '../purchases/format.js';
 
 export default function PurchaseDetailsPage() {
@@ -58,71 +60,71 @@ export default function PurchaseDetailsPage() {
 
   if (status === 'error') {
     return (
-      <section>
+      <section className="panel">
         <h1>Szczegóły zakupu</h1>
-        <p className="form-error">{error}</p>
-        <Link to="/purchases">← Wróć do listy zakupów</Link>
+        <p className="save-error" role="alert">{error}</p>
+        <p><Link to="/purchases">← Wróć do listy zakupów</Link></p>
       </section>
     );
   }
 
-  const rows = [
-    ['Kategoria', purchase.category],
-    ['Data zakupu', formatDate(purchase.purchaseDate)],
-    ['Cena', formatPrice(purchase.price, purchase.currency)],
-    ['Adres', purchase.address?.label],
-    ['Sklep', purchase.store],
-    ['Numer seryjny', purchase.serialNumber],
-    ['Koniec gwarancji', purchase.warrantyUntil ? formatDate(purchase.warrantyUntil) : 'brak gwarancji'],
-  ];
-
   return (
-    <section>
-      <Link to="/purchases" className="back-link">← Wróć do listy</Link>
-
-      <div className="page-head">
-        <div>
+    <>
+      <section className="panel details-panel">
+        <Link to="/purchases" className="back-link">← Wróć do listy</Link>
+        <div className="details-head">
           <h1>{purchase.name}</h1>
           <WarrantyBadge warrantyUntil={purchase.warrantyUntil} />
         </div>
-        <div className="form-actions">
-          <Link to={`/purchases/${id}/edit`} className="btn">Edytuj</Link>
-          <button type="button" className="btn-danger" onClick={() => setConfirmOpen(true)}>Usuń</button>
-        </div>
-      </div>
 
-      {message && (
-        <p className={message.type === 'error' ? 'form-error' : 'form-success'} role="status">{message.text}</p>
-      )}
-      {deleteError && <p className="form-error">{deleteError}</p>}
+        {message && (
+          <p className={message.type === 'error' ? 'save-error' : 'notice'} role={message.type === 'error' ? 'alert' : 'status'}>
+            {message.text}
+          </p>
+        )}
 
-      <div className="details-grid">
-        <dl className="card details">
-          {rows.map(([label, value]) => (
-            <div key={label} className="details-row">
-              <dt>{label}</dt>
-              <dd>{value || '—'}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="details-side">
-          <div className="card">
-            <h2>Notatki</h2>
-            <p className="details-notes">{purchase.notes || 'Brak notatek.'}</p>
-          </div>
-          <div className="card">
-            <h2>Dokumenty</h2>
+        <dl className="details">
+          <dt>Adres</dt>
+          <dd>{purchase.address?.label || '—'}</dd>
+          <dt>Kategoria</dt>
+          <dd>{purchase.category || '—'}</dd>
+          <dt>Data zakupu</dt>
+          <dd>{formatDate(purchase.purchaseDate)}</dd>
+          <dt>Cena</dt>
+          <dd>{formatPrice(purchase.price, purchase.currency)}</dd>
+          <dt>Sklep</dt>
+          <dd>{purchase.store || '—'}</dd>
+          <dt>Numer seryjny</dt>
+          <dd>{purchase.serialNumber || '—'}</dd>
+          <dt>Gwarancja do</dt>
+          <dd>{purchase.warrantyUntil ? formatDate(purchase.warrantyUntil) : 'brak gwarancji'}</dd>
+          <dt>Notatki</dt>
+          <dd className="details-notes">{purchase.notes || '—'}</dd>
+          <dt>Dokumenty</dt>
+          <dd>
             {purchase.documents?.length ? (
               <ul className="doc-list">
-                {purchase.documents.map((d) => <li key={d._id}>{d.fileName}</li>)}
+                {purchase.documents.map((d) => (
+                  <li key={d._id}><Icon name="file" size={16} /> {d.fileName}</li>
+                ))}
               </ul>
             ) : (
-              <p className="details-notes">Brak dokumentów.</p>
+              'brak dokumentów'
             )}
-          </div>
+          </dd>
+        </dl>
+
+        {deleteError && <p className="save-error" role="alert">{deleteError}</p>}
+
+        <div className="form-actions">
+          <Link to={`/purchases/${id}/edit`} className="btn btn--primary">
+            <Icon name="pencil" size={18} /> Edytuj
+          </Link>
+          <button type="button" className="btn btn--danger" onClick={() => setConfirmOpen(true)}>
+            <Icon name="trash" size={18} /> Usuń
+          </button>
         </div>
-      </div>
+      </section>
 
       <ReminderSection purchaseId={id} />
 
@@ -140,6 +142,6 @@ export default function PurchaseDetailsPage() {
         </p>
         <p>Tej operacji nie można cofnąć.</p>
       </ConfirmDialog>
-    </section>
+    </>
   );
 }

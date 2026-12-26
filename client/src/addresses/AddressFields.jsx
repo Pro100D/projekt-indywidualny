@@ -5,7 +5,7 @@ export default function AddressFields({ values, errors = {}, onChange, showDefau
     <>
       <FormField label="Nazwa" name="label" placeholder="np. Mieszkanie Warszawa" autoFocus={autoFocus}
         value={values.label} onChange={onChange} error={errors.label} />
-      <div className="form-row">
+      <div className="field-row">
         <FormField label="Ulica" name="street" placeholder="np. Marszałkowska 10/5"
           value={values.street} onChange={onChange} />
         <FormField label="Miasto" name="city" placeholder="np. Warszawa"

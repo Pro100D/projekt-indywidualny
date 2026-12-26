@@ -1,0 +1,121 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--plum);
+  cursor: pointer;
+}
+
+.tab:hover {
+  border-color: var(--mauve);
+}
+
+.tab[aria-selected='true'] {
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.warranty-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.warranty-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.warranty-list li a {
+  font-weight: 600;
+  flex: 1 1 180px;
+}
+
+.warranty-message:empty {
+  display: none;
+}
+
+.warranty-message {
+  margin: 0 0 12px;
+  color: var(--mauve);
+  font-weight: 600;
+}
+
+.warranty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.warranty-actions:empty {
+  display: none;
+}
+
+.claim-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.extend-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.extend-form label {
+  font-weight: 600;
+  color: var(--plum);
+}
+
+.extend-form input {
+  width: 90px;
+}
+
+.extend-form .error,
+.extend-form .hint {
+  flex-basis: 100%;
+}
+
+.warranty-list.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.warranty-progress {
+  display: block;
+  flex-basis: 100%;
+  height: 6px;
+  background: var(--track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.warranty-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--mauve), var(--peach));
+  border-radius: 999px;
+}

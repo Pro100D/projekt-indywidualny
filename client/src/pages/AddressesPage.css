@@ -1,0 +1,26 @@
+.address-panel {
+  margin: 0 0 28px;
+}
+
+.address-panel h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.address-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.address-badges:empty {
+  display: none;
+}
+
+.card--active {
+  border-left-color: var(--plum);
+}
+
+.card .card-actions {
+  grid-column: 1 / -1;
+}

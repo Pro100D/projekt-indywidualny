@@ -5,6 +5,7 @@ import Modal from '../components/Modal.jsx';
 import { useNotifications } from '../notifications/NotificationContext.jsx';
 import ReminderFields from './ReminderFields.jsx';
 import ReminderRow from './ReminderRow.jsx';
+import Icon from '../components/Icon.jsx';
 
 const EMPTY = { title: '', type: 'service', dueDate: '' };
 
@@ -139,13 +140,13 @@ export default function ReminderSection({ purchaseId }) {
   const done = reminders.filter((r) => r.isDone);
 
   return (
-    <div className="card reminders">
-      <h2>Przypomnienia</h2>
+    <section className="panel reminders-panel">
+      <h2><Icon name="calendar" size={22} /> Przypomnienia</h2>
 
       {status === 'loading' && <p className="loading">Ładowanie…</p>}
 
       {status === 'ready' && reminders.length === 0 && (
-        <p className="details-notes">Brak przypomnień. Dodaj np. serwis albo wymianę filtra.</p>
+        <p className="muted">Brak przypomnień. Dodaj np. serwis albo wymianę filtra.</p>
       )}
 
       {open.length > 0 && (
@@ -170,14 +171,16 @@ export default function ReminderSection({ purchaseId }) {
       )}
 
       {message && (
-        <p className={message.type === 'error' ? 'form-error' : 'form-success'} role="status">{message.text}</p>
+        <p className={message.type === 'error' ? 'save-error' : 'notice'} role={message.type === 'error' ? 'alert' : 'status'}>
+          {message.text}
+        </p>
       )}
 
       <form className="form reminder-add" onSubmit={onAdd} noValidate>
         <h3>Nowe przypomnienie</h3>
         <ReminderFields values={addForm.values} errors={addForm.errors} onChange={addForm.onChange} />
         <div className="form-actions">
-          <button type="submit" className="btn-small" disabled={adding}>{adding ? 'Dodawanie…' : 'Dodaj przypomnienie'}</button>
+          <button type="submit" className="btn btn--primary" disabled={adding}>{adding ? 'Dodawanie…' : '+ Dodaj przypomnienie'}</button>
         </div>
       </form>
 
@@ -185,10 +188,10 @@ export default function ReminderSection({ purchaseId }) {
         onClose={() => setEditing(null)}>
         <form className="form" onSubmit={onSaveEdit} noValidate>
           <ReminderFields values={editForm.values} errors={editForm.errors} onChange={editForm.onChange} autoFocus />
-          {editError && <p className="form-error" role="alert">{editError}</p>}
+          {editError && <p className="save-error" role="alert">{editError}</p>}
           <div className="form-actions">
-            <button type="button" className="btn-secondary" onClick={() => setEditing(null)} disabled={saving}>Anuluj</button>
-            <button type="submit" disabled={saving}>{saving ? 'Zapisywanie…' : 'Zapisz'}</button>
+            <button type="button" className="btn" onClick={() => setEditing(null)} disabled={saving}>Anuluj</button>
+            <button type="submit" className="btn btn--primary" disabled={saving}>{saving ? 'Zapisywanie…' : 'Zapisz'}</button>
           </div>
         </form>
       </Modal>
@@ -204,6 +207,6 @@ export default function ReminderSection({ purchaseId }) {
       >
         {toDelete && <p>Przypomnienie <strong>„{toDelete.title}”</strong> zostanie usunięte.</p>}
       </ConfirmDialog>
-    </div>
+    </section>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import FormField from '../components/FormField.jsx';
+import AuthShell from '../auth/AuthShell.jsx';
 
 export default function RegisterPage() {
   const { user, register } = useAuth();
@@ -35,21 +36,25 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="auth-page">
-      <h1>Rejestracja</h1>
+    <AuthShell>
       <form className="form" onSubmit={onSubmit} noValidate>
+        <h1>Rejestracja</h1>
+        <p className="form-lead muted">Załóż konto — zajmie to chwilę.</p>
         <FormField label="Imię" name="name" autoComplete="given-name"
           value={form.name} onChange={onChange} error={fieldErrors.name} />
         <FormField label="E-mail" name="email" type="email" autoComplete="email"
           value={form.email} onChange={onChange} error={fieldErrors.email} />
-        <FormField label="Hasło (min. 8 znaków)" name="password" type="password" autoComplete="new-password"
+        <FormField label="Hasło" name="password" type="password" autoComplete="new-password"
+          hint="Co najmniej 8 znaków."
           value={form.password} onChange={onChange} error={fieldErrors.password} />
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" disabled={sending}>{sending ? 'Zakładanie konta…' : 'Załóż konto'}</button>
+        {error && <p className="save-error" role="alert">{error}</p>}
+        <button type="submit" className="btn btn--primary" disabled={sending}>
+          {sending ? 'Zakładanie konta…' : 'Załóż konto'}
+        </button>
+        <p className="auth-switch muted">
+          Masz już konto? <Link to="/login">Zaloguj się</Link>
+        </p>
       </form>
-      <p className="auth-switch">
-        Masz już konto? <Link to="/login">Zaloguj się</Link>
-      </p>
-    </section>
+    </AuthShell>
   );
 }

@@ -2,6 +2,9 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useAddresses } from '../addresses/AddressContext.jsx';
 import Bell from '../notifications/Bell.jsx';
+import BackgroundWaves from './BackgroundWaves.jsx';
+import Icon from './Icon.jsx';
+import './Layout.css';
 
 const links = [
   { to: '/', label: 'Strona główna', end: true },
@@ -22,6 +25,7 @@ export default function Layout() {
     reload: reloadAddresses,
   } = useAddresses();
   const navigate = useNavigate();
+  const noAddresses = !loading && !addressError && addresses.length === 0;
 
   function onLogout() {
     logout();
@@ -30,8 +34,9 @@ export default function Layout() {
 
   return (
     <>
+      <BackgroundWaves />
       <header className="header">
-        <span className="logo">HomeVault</span>
+        <Link to="/" className="logo">HomeVault</Link>
         <nav className="nav">
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.end}>
@@ -40,34 +45,39 @@ export default function Layout() {
           ))}
         </nav>
         <div className="header-actions">
-          {!loading && !addressError && addresses.length === 0 ? (
-            <Link to="/addresses" className="add-address-link">+ Dodaj adres</Link>
+          {noAddresses ? (
+            <Link to="/addresses" className="btn btn--primary">+ Dodaj adres</Link>
           ) : (
-            <select
-              aria-label="Aktywny adres"
-              value={activeAddress?._id || ''}
-              onChange={(e) => selectAddress(e.target.value)}
-              disabled={loading}
-            >
-              {addresses.map((address) => (
-                <option key={address._id} value={address._id}>
-                  {address.label}{address.isDefault ? ' (domyślny)' : ''}
-                </option>
-              ))}
-            </select>
+            <>
+              <label className="address-picker">
+                <span>Adres:</span>
+                <select
+                  value={activeAddress?._id || ''}
+                  onChange={(e) => selectAddress(e.target.value)}
+                  disabled={loading}
+                >
+                  {addresses.map((address) => (
+                    <option key={address._id} value={address._id}>
+                      {address.label}{address.isDefault ? ' (domyślny)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Link to="/purchases/new" className="btn btn--primary">+ Dodaj zakup</Link>
+            </>
           )}
           <Bell />
           <span className="user-name">{user.name}</span>
-          <button type="button" className="btn-logout" onClick={onLogout}>
-            Wyloguj
+          <button type="button" className="icon-btn header-logout" onClick={onLogout} aria-label="Wyloguj" title="Wyloguj">
+            <Icon name="logOut" size={20} />
           </button>
         </div>
       </header>
       <main className="main">
         {addressError && addresses.length === 0 ? (
-          <div className="form-error load-error">
+          <div className="save-error" role="alert">
             Nie udało się wczytać adresów: {addressError}{' '}
-            <button type="button" className="btn-small" onClick={reloadAddresses}>Spróbuj ponownie</button>
+            <button type="button" className="btn btn--sm" onClick={reloadAddresses}>Spróbuj ponownie</button>
           </div>
         ) : (
           <Outlet />
