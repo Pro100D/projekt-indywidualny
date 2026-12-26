@@ -4,6 +4,7 @@ import Address from '../models/Address.js';
 import Purchase from '../models/Purchase.js';
 import Reminder from '../models/Reminder.js';
 import Notification from '../models/Notification.js';
+import { deleteFilesQuietly } from '../config/s3.js';
 
 const router = Router();
 
@@ -103,12 +104,14 @@ router.delete('/:id', async (req, res) => {
   }
 
   if (purchases > 0) {
-    const purchaseIds = await Purchase.find(filter).distinct('_id');
+    const owned = await Purchase.find(filter).select('_id documents.s3Key').lean();
+    const purchaseIds = owned.map((p) => p._id);
     await Promise.all([
       Reminder.deleteMany({ userId: req.userId, purchaseId: { $in: purchaseIds } }),
       Notification.deleteMany({ userId: req.userId, purchaseId: { $in: purchaseIds } }),
     ]);
     await Purchase.deleteMany(filter);
+    await deleteFilesQuietly(owned.flatMap((p) => (p.documents || []).map((d) => d.s3Key)));
   }
 
   await address.deleteOne();

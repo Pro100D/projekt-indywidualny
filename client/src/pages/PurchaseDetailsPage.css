@@ -6,21 +6,6 @@
   white-space: pre-wrap;
 }
 
-.doc-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.doc-list li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 @media (max-width: 640px) {
   .details {
     grid-template-columns: 1fr;

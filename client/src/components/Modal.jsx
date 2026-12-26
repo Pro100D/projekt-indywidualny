@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import './Modal.css';
 
-export default function Modal({ open, title, danger = false, busy = false, closeOnBackdrop = true, onClose, children }) {
+export default function Modal({ open, title, danger = false, wide = false, busy = false, closeOnBackdrop = true, onClose, children }) {
   const ref = useRef(null);
   const titleId = useId();
 
@@ -23,7 +23,7 @@ export default function Modal({ open, title, danger = false, busy = false, close
   return (
     <dialog
       ref={ref}
-      className={danger ? 'dialog is-danger' : 'dialog'}
+      className={['dialog', danger && 'is-danger', wide && 'dialog--wide'].filter(Boolean).join(' ')}
       aria-labelledby={titleId}
       onCancel={onDialogCancel}
       onClick={onBackdropClick}

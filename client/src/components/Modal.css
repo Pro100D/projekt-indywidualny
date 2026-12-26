@@ -10,6 +10,10 @@
   overflow: hidden;
 }
 
+.dialog--wide {
+  width: min(900px, calc(100vw - 32px));
+}
+
 .dialog::before {
   content: '';
   position: absolute;

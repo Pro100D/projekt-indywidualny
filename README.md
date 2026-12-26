@@ -118,17 +118,17 @@ JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3
 
 **Co robi użytkownik:** dodaje do zakupu pliki (paragon, faktura, karta gwarancyjna, zdjęcie) — wybiera je z dysku albo przeciąga; ogląda, pobiera i usuwa.
 
-**Widok:** sekcja „Dokumenty” w szczegółach zakupu — pole „przeciągnij i upuść”, pasek postępu, lista plików z miniaturą lub ikoną PDF, przyciski „Otwórz”, „Pobierz”, „Usuń”.
+**Widok:** sekcja „Dokumenty” w szczegółach zakupu — wybór rodzaju dokumentu (paragon, faktura, karta gwarancyjna, zdjęcie, inny), pole „przeciągnij i upuść” (albo kliknięcie i wybór z dysku), pasek postępu wysyłania, karty plików z miniaturą zdjęcia lub ikoną PDF (nazwa, rodzaj, rozmiar, data) i przyciski „Otwórz”, „Pobierz”, „Usuń”. „Otwórz” pokazuje zdjęcie albo PDF w okienku, usunięcie wymaga potwierdzenia.
 
-**Dane:** `POST /api/purchases/:id/documents`, `GET /api/purchases/:id/documents/:docId`, `DELETE /api/purchases/:id/documents/:docId`. Pliki leżą w AWS S3, w bazie (`purchases.documents`) tylko nazwa, typ i link.
+**Dane:** `GET /api/purchases/:id/documents` (lista), `POST /api/purchases/:id/documents` (wysłanie pliku), `GET /api/purchases/:id/documents/:docId` (link do podglądu, z `?download=true` — do pobrania), `DELETE /api/purchases/:id/documents/:docId`. Pliki leżą w prywatnym buckecie AWS S3, a w bazie (`purchases.documents`) zapisane są tylko nazwa, rodzaj, typ pliku, rozmiar i klucz pliku w S3. Plik idzie przez serwer: serwer sprawdza go i dopiero wtedy wysyła do S3. Do otwarcia i pobrania serwer daje tymczasowy link (ważny 5 minut, miniatury — godzinę), więc pliku nie da się otworzyć bez zalogowania. Razem z zakupem albo adresem z zakupami usuwane są też ich pliki w S3. Do jednego zakupu można dodać najwyżej 20 plików.
 
-**Najtrudniejsze:** upload z paskiem postępu, sprawdzenie typu i rozmiaru pliku (PDF/JPG/PNG, maks. 10 MB) przed wysłaniem, podgląd zdjęć i PDF.
+**Najtrudniejsze:** upload z paskiem postępu (`XMLHttpRequest`, bo `fetch` nie pokazuje postępu wysyłania), sprawdzenie typu i rozmiaru pliku (PDF/JPG/PNG, maks. 10 MB) — front sprawdza przed wysłaniem, a serwer jeszcze raz, także po pierwszych bajtach pliku, więc zmiana rozszerzenia nie oszuka sprawdzenia. Polskie znaki w nazwie pliku przy pobieraniu.
 
 **Gotowe, gdy:**
-- [ ] plik PDF, JPG lub PNG można dodać i po wysłaniu widać go na liście,
-- [ ] zły typ albo za duży plik pokazuje komunikat i nie jest wysyłany,
-- [ ] zdjęcie i PDF otwierają się w podglądzie i można je pobrać,
-- [ ] usunięty plik znika z listy (i z AWS S3).
+- [x] plik PDF, JPG lub PNG można dodać i po wysłaniu widać go na liście,
+- [x] zły typ albo za duży plik pokazuje komunikat i nie jest wysyłany,
+- [x] zdjęcie i PDF otwierają się w podglądzie i można je pobrać,
+- [x] usunięty plik znika z listy (i z AWS S3).
 
 ### 7. Gwarancje
 
@@ -215,7 +215,7 @@ JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3
 - `purchases` — zakupy (nazwa, cena, data zakupu, koniec gwarancji, adres i lista dokumentów).
 - `notifications` — powiadomienia o kończących się gwarancjach.
 - `reminders` — własne przypomnienia użytkownika związane z rzeczą.
-- Powiązania: jeden użytkownik może mieć wiele adresów i wiele zakupów, a do jednego adresu może należeć wiele zakupów. Same pliki (paragony, faktury) nie są w bazie, w bazie zapisany jest tylko link do pliku w AWS S3.
+- Powiązania: jeden użytkownik może mieć wiele adresów i wiele zakupów, a do jednego adresu może należeć wiele zakupów. Same pliki (paragony, faktury) nie są w bazie, w bazie zapisany jest tylko klucz pliku w AWS S3.
 
 ### 3. Struktura repozytorium
 
@@ -226,12 +226,13 @@ client/                 frontend — React + Vite
   src/addresses/        wybrany adres (wspólny dla całej aplikacji), pola formularza adresu
   src/purchases/        formatowanie dat i cen, status gwarancji
   src/notifications/    licznik nieprzeczytanych powiadomień i dzwonek w nagłówku
+  src/documents/        dokumenty zakupu: wysyłanie z paskiem postępu, lista plików, podgląd
   src/reminders/        przypomnienia: wiersz listy, pola formularza, sekcja w szczegółach zakupu
   src/stats/            wykres wydatków według kategorii
   src/components/       wspólne komponenty (nagłówek, ikony, fale w tle, kafelek z liczbą, znacznik gwarancji, pole formularza, okienko)
   src/pages/            ekrany aplikacji (po jednym pliku na ekran)
 server/                 backend — Node.js + Express
-  src/config/           połączenie z MongoDB
+  src/config/           połączenie z MongoDB i AWS S3
   src/jobs/             codzienne sprawdzanie gwarancji i tworzenie powiadomień
   src/middleware/       sprawdzanie tokenu JWT, obsługa błędów
   src/models/           modele Mongoose (User, Address, Purchase, Notification, Reminder)
@@ -247,6 +248,7 @@ Wszystkie ekrany mają jeden wspólny styl: kolory zapisane jako zmienne w `:roo
 - Sekrety (`JWT_SECRET`, `MONGODB_URI`, klucze AWS) są **tylko** w pliku `server/.env`, który jest w `.gitignore` i nigdy nie trafia do repozytorium.
 - W repozytorium jest tylko `server/.env.example` z pustymi wartościami.
 - Frontend nie zawiera żadnych kluczy — z MongoDB i AWS S3 łączy się wyłącznie serwer.
+- Bucket S3 jest prywatny (publiczny dostęp zablokowany). Serwer używa osobnego użytkownika AWS, który może tylko dodawać, czytać i usuwać pliki w tym jednym buckecie. Pliki otwiera się przez tymczasowe linki, które serwer wydaje tylko właścicielowi zakupu.
 - Hasła nie są zapisywane w bazie wprost — zapisywany jest tylko ich hash (bcrypt). Przy błędnym logowaniu serwer zawsze zwraca ten sam komunikat, więc nie da się sprawdzić, czy konto z danym e-mailem istnieje.
 
 ## Uruchomienie

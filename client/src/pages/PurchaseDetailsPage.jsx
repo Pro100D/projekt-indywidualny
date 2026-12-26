@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import useFlash from '../components/useFlash.js';
 import WarrantyBadge from '../components/WarrantyBadge.jsx';
 import ReminderSection from '../reminders/ReminderSection.jsx';
+import DocumentSection from '../documents/DocumentSection.jsx';
 import Icon from '../components/Icon.jsx';
 import './PurchaseDetailsPage.css';
 import { formatDate, formatPrice } from '../purchases/format.js';
@@ -100,18 +101,6 @@ export default function PurchaseDetailsPage() {
           <dd>{purchase.warrantyUntil ? formatDate(purchase.warrantyUntil) : 'brak gwarancji'}</dd>
           <dt>Notatki</dt>
           <dd className="details-notes">{purchase.notes || '—'}</dd>
-          <dt>Dokumenty</dt>
-          <dd>
-            {purchase.documents?.length ? (
-              <ul className="doc-list">
-                {purchase.documents.map((d) => (
-                  <li key={d._id}><Icon name="file" size={16} /> {d.fileName}</li>
-                ))}
-              </ul>
-            ) : (
-              'brak dokumentów'
-            )}
-          </dd>
         </dl>
 
         {deleteError && <p className="save-error" role="alert">{deleteError}</p>}
@@ -125,6 +114,8 @@ export default function PurchaseDetailsPage() {
           </button>
         </div>
       </section>
+
+      <DocumentSection purchaseId={id} />
 
       <ReminderSection purchaseId={id} />
 

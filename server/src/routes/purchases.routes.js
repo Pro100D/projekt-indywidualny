@@ -5,6 +5,7 @@ import Address from '../models/Address.js';
 import Reminder from '../models/Reminder.js';
 import Notification from '../models/Notification.js';
 import { forgetOldWarranty, runWarrantyCheck } from '../jobs/warrantyNotifications.js';
+import { deleteFilesQuietly } from '../config/s3.js';
 
 const router = Router();
 
@@ -94,7 +95,9 @@ async function findOwn(req) {
 
 async function withAddress(purchase) {
   const address = await Address.findById(purchase.addressId).select('label').lean();
-  return { ...purchase.toObject(), address: address ? { _id: address._id, label: address.label } : null };
+  const data = purchase.toObject();
+  data.documents = (data.documents || []).map(({ s3Key, ...doc }) => doc);
+  return { ...data, address: address ? { _id: address._id, label: address.label } : null };
 }
 
 router.get('/', async (req, res) => {
@@ -173,6 +176,7 @@ router.delete('/:id', async (req, res) => {
     Notification.deleteMany({ userId: req.userId, purchaseId: purchase._id }),
   ]);
   await purchase.deleteOne();
+  await deleteFilesQuietly(purchase.documents.map((d) => d.s3Key));
   res.status(204).end();
 });
 
