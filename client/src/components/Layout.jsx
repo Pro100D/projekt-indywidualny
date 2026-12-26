@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { useAddresses } from '../addresses/AddressContext.jsx';
 import Bell from '../notifications/Bell.jsx';
+import AssistantWidget from '../assistant/AssistantWidget.jsx';
 import BackgroundWaves from './BackgroundWaves.jsx';
 import Icon from './Icon.jsx';
 import './Layout.css';
@@ -83,6 +84,7 @@ export default function Layout() {
           <Outlet />
         )}
       </main>
+      <AssistantWidget />
     </>
   );
 }

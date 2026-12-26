@@ -10,6 +10,11 @@ function isFew(n) {
   return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14);
 }
 
+export function plural(n, one, few, many) {
+  if (n === 1) return one;
+  return isFew(n) ? few : many;
+}
+
 export function purchasesText(n) {
   if (n === 1) return '1 zakup';
   return isFew(n) ? `${n} zakupy` : `${n} zakupów`;

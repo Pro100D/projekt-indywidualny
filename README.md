@@ -33,6 +33,7 @@ JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3
 | 8 | Powiadomienia |
 | 9 | Przypomnienia |
 | 10 | Statystyki |
+| 11 | Asystent |
 
 ### 1. Konto użytkownika
 
@@ -194,6 +195,22 @@ JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3
 - [x] zmiana adresu lub okresu odświeża dane,
 - [x] przy braku zakupów widać komunikat zamiast pustego wykresu.
 
+### 11. Asystent
+
+**Co robi użytkownik:** otwiera okienko asystenta i wybiera pytanie z listy, np. „Ile wyniosły wydatki w tym roku?”. Asystent od razu odpowiada krótko i podaje link do strony ze szczegółami.
+
+**Widok:** okrągły przycisk w prawym dolnym rogu każdej strony. Otwiera panel „Asystent HomeVault” z historią rozmowy (pytania po prawej, odpowiedzi po lewej) i listą pytań na dole w dwóch grupach: „Twoje dane” (wydatki w tym roku i miesiącu, kończące się gwarancje, przypomnienia, nowe powiadomienia, liczba rzeczy) i „Jak to zrobić?” (krótkie instrukcje: dodanie zakupu, dokumentu, przypomnienia, adresu). W czasie ładowania odpowiedzi widać animowane kropki. Na telefonie panel zajmuje cały ekran.
+
+**Dane:** asystent nie ma własnego endpointu ani kolekcji — korzysta z tych samych zapytań co inne ekrany (`/api/stats/summary`, `/api/warranties`, `/api/reminders`, `/api/notifications/unread-count`, `/api/purchases`) i liczy wszystko dla adresu wybranego w nagłówku. Lista pytań jest w jednym pliku (`questions.js`): każde pytanie ma tekst, funkcję, która przygotowuje odpowiedź, i link, więc nowe pytanie dodaje się w jednym miejscu. Historia rozmowy jest tylko w przeglądarce — zostaje przy przechodzeniu między stronami i znika po odświeżeniu albo wylogowaniu.
+
+**Najtrudniejsze:** krótka odpowiedź z danych kilku ekranów (np. sumy w kilku walutach, liczba przypomnień po terminie, na dziś i w tym tygodniu), poprawna polska odmiana liczebników („1 rzecz / 2 rzeczy”, „1 przypomnienie / 5 przypomnień”), obsługa ładowania i błędu oraz panel, który nie zasłania strony i działa z klawiatury (Esc zamyka, odpowiedzi czyta czytnik ekranu). Ograniczenie: asystent odpowiada tylko na pytania z listy, nie rozumie własnego tekstu użytkownika.
+
+**Gotowe, gdy:**
+- [x] przycisk asystenta jest na każdej stronie po zalogowaniu i otwiera panel z listą pytań,
+- [x] odpowiedzi z liczbami zgadzają się z danymi na stronie głównej, w gwarancjach i statystykach dla wybranego adresu,
+- [x] każda odpowiedź ma link do strony ze szczegółami,
+- [x] na telefonie panel zajmuje cały ekran, a kliknięcie linku go zamyka.
+
 ## Architektura
 
 ### 1. Ekrany aplikacji
@@ -207,6 +224,7 @@ JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3
 - Gwarancje — zestawienie aktywnych, kończących się i wygasłych gwarancji.
 - Powiadomienia — lista powiadomień o kończących się gwarancjach.
 - Statystyki — wydatki dla adresu i okresu, podział na kategorie.
+- Asystent — panel z gotowymi pytaniami, dostępny na każdej stronie.
 
 ### 2. Baza danych
 
@@ -229,6 +247,7 @@ client/                 frontend — React + Vite
   src/documents/        dokumenty zakupu: wysyłanie z paskiem postępu, lista plików, podgląd
   src/reminders/        przypomnienia: wiersz listy, pola formularza, sekcja w szczegółach zakupu
   src/stats/            wykres wydatków według kategorii
+  src/assistant/        asystent: lista pytań z odpowiedziami i panel rozmowy
   src/components/       wspólne komponenty (nagłówek, ikony, fale w tle, kafelek z liczbą, znacznik gwarancji, pole formularza, okienko)
   src/pages/            ekrany aplikacji (po jednym pliku na ekran)
 server/                 backend — Node.js + Express
